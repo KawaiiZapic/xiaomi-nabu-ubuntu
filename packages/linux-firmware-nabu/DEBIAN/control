@@ -1,0 +1,7 @@
+Package: linux-firmware-nabu
+Version: 0.1.0
+Architecture: arm64
+Maintainer: KawaiiZapic <kawaiizapic@zapic.moe>
+Conflicts: linux-firmware
+Replaces: linux-firmware
+Description: Firmware blobs for Xiaomi Pad 5

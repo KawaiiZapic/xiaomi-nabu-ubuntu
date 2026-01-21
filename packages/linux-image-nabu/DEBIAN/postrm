@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+
+KERNEL_VERSION="__PLACEHOLDER_KERNEL_VERSION__" 
+
+rm /boot/efi/EFI/ubuntu/ubuntu-${KERNEL_VERSION}.efi

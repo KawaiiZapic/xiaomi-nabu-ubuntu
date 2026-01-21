@@ -1,0 +1,6 @@
+Package: alsa-ucm-conf-nabu
+Version: 0.1.0
+Architecture: arm64
+Maintainer: Zapic <kawaiizapic@zapic.moe>
+Depends: alsa-ucm-conf
+Description: Alsa UCM configurations for Xiaomi Pad 5

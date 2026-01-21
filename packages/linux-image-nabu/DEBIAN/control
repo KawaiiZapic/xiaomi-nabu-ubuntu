@@ -1,0 +1,7 @@
+Package: linux-image-6.13.0-1-sm8150
+Version: 6.13.0-1.0
+Architecture: arm64
+Depends: systemd-boot-efi, systemd-ukify, initramfs-tools, binutils
+Maintainer: KawaiiZapic <kawaiizapic@zapic.moe>
+Section: kernel
+Description: Kernel and Modules for Xiaomi Pad 5

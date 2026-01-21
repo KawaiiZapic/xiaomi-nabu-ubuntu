@@ -1,0 +1,88 @@
+#!/bin/bash
+set -e
+
+KERNEL_VERSION="6.13"
+UPSTREAM_URL="https://gitlab.com/sm8150-mainline/linux/-/archive/sm8150/${KERNEL_VERSION}/linux-sm8150-${KERNEL_VERSION}.tar.gz"
+
+KERNEL_DIR="linux-sm8150-${KERNEL_VERSION}"
+
+BUILD_ROOT="$(dirname $(dirname "$0"))"
+
+pushd ${BUILD_ROOT}
+
+curl ${UPSTREAM_URL} | tar -zx
+
+cat << EOF > ${KERNEL_DIR}/arch/arm64/configs/extra.config
+# Xbox controller supporting
+CONFIG_INPUT_JOYSTICK=y
+CONFIG_JOYSTICK_XPAD=y
+CONFIG_JOYSTICK_XPAD_FF=y
+CONFIG_JOYSTICK_XPAD_LEDS=y
+
+# Wacom stylus supporting
+CONFIG_INPUT_TABLET=y
+CONFIG_TABLET_SERIAL_WACOM4=y
+
+# Framebuffer console
+CONFIG_FONTS=y
+CONFIG_FONT_TER16x32=y
+CONFIG_FRAMEBUFFER_CONSOLE_ROTATION=y
+
+# Network Tunneling & iPhone USB network sharing
+CONFIG_NET_IPIP=y
+CONFIG_USB_IPHETH=y
+
+# F2FS 
+CONFIG_F2FS_FS_SECURITY=y
+CONFIG_F2FS_FS_COMPRESSION=y
+
+# ZRAM
+CONFIG_ZRAM=m
+CONFIG_ZRAM_BACKEND_LZ4=y
+CONFIG_ZRAM_BACKEND_LZ4HC=y
+CONFIG_ZRAM_BACKEND_ZSTD=y
+CONFIG_ZRAM_BACKEND_DEFLATE=y
+CONFIG_ZRAM_BACKEND_842=y
+CONFIG_ZRAM_BACKEND_FORCE_LZO=n
+CONFIG_ZRAM_BACKEND_LZO=y
+CONFIG_ZRAM_DEF_COMP_LZORLE=n
+CONFIG_ZRAM_DEF_COMP_ZSTD=y
+CONFIG_ZRAM_DEF_COMP="zstd"
+
+# ZSwap
+CONFIG_ZSWAP=y
+CONFIG_ZSWAP_DEFAULT_ON=y
+CONFIG_ZSWAP_COMPRESSOR_DEFAULT_ZSTD=y
+CONFIG_ZSWAP_COMPRESSOR_DEFAULT="zstd"
+
+# EFI
+CONFIG_RTC_DRV_EFI=n
+
+CONFIG_DRM_PRIVACY_SCREEN=y
+
+# Compressed firmware support
+CONFIG_FW_LOADER_COMPRESS=y
+CONFIG_FW_LOADER_COMPRESS_XZ=y
+CONFIG_FW_LOADER_COMPRESS_ZSTD=y
+EOF
+
+cd ${KERNEL_DIR}
+
+make -j$(nproc) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- defconfig sm8150.config extra.config
+make -j$(nproc) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
+BUILT_KERNEL_VERSION="$(make kernelrelease -s)"
+
+make -j$(nproc) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- INSTALL_MOD_PATH=../usr modules_install
+
+mkdir ../boot
+cp arch/arm64/boot/Image.gz ../boot/vmlinuz-${BUILT_KERNEL_VERSION}
+cp arch/arm64/boot/dts/qcom/sm8150-xiaomi-nabu.dtb ../boot/dtb-${BUILT_KERNEL_VERSION}
+cp .config ../boot/config-${BUILT_KERNEL_VERSION}
+
+sed -i "s/__PLACEHOLDER_KERNEL_VERSION__/${BUILT_KERNEL_VERSION}/g" ../DEBIAN/postrm
+sed -i "s/__PLACEHOLDER_KERNEL_VERSION__/${BUILT_KERNEL_VERSION}/g" ../usr/bin/update-uki-kernel
+
+cd ..
+rm -r ${KERNEL_DIR}
+
+popd

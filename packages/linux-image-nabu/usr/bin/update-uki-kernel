@@ -1,0 +1,25 @@
+#!/bin/sh
+
+set -e
+
+KERNEL_VERSION="__PLACEHOLDER_KERNEL_VERSION__"
+CMDLINE=""
+
+if [ -f /etc/kernel/cmdline ]; then
+  CMDLINE="$(cat /etc/kernel/cmdline)"
+fi
+
+mkinitramfs -o /boot/initrd.img-${KERNEL_VERSION} ${KERNEL_VERSION}
+
+KERNEL_TMP=$(mktemp)
+zcat /boot/vmlinuz-${KERNEL_VERSION} > ${KERNEL_TMP}
+
+mkdir -p /boot/efi/EFI/ubuntu
+ukify build \
+  --output /boot/efi/EFI/ubuntu/ubuntu-${KERNEL_VERSION}.efi \
+  --linux ${KERNEL_TMP} \
+  --initrd /boot/initrd.img-${KERNEL_VERSION} \
+  --devicetree /boot/dtb-${KERNEL_VERSION} \
+  --cmdline "${CMDLINE}"
+
+rm ${KERNEL_TMP}
