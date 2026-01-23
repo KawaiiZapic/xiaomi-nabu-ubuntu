@@ -49,10 +49,11 @@ chroot rootfs apt-get install -y unminimize
 chroot rootfs sh -c 'yes | unminimize'
 
 # Install required packages for desktop
-chroot rootfs apt-get install -y rmtfs protection-domain-mapper tqftpserv \
-  bash-completion sudo ssh nano \
+chroot rootfs apt-get install -y \
+  rmtfs protection-domain-mapper tqftpserv \
+  bash-completion command-not-found sudo ssh nano \
   language-pack-en ubuntu-desktop \
-  btrfs-progs
+  btrfs-progs systemd-zram-generator
 
 modify_files
 
